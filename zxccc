@@ -1,0 +1,88 @@
+-- ==========================================
+-- 4. MAIN HUB CONSTRUCTION (GLITCH DESIGN)
+-- ==========================================
+
+local function createMainHub()
+    local HubFrame = Instance.new("Frame", ScreenGui)
+    HubFrame.Size = UDim2.new(0, 300, 0, 350)
+    HubFrame.Position = UDim2.new(0.5, -150, 0.5, -175)
+    HubFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+    HubFrame.BorderSizePixel = 0
+    HubFrame.Visible = false -- Hidden until unlockHub() runs
+    
+    local HubCorner = Instance.new("UICorner", HubFrame)
+    HubCorner.CornerRadius = UDim.new(0, 10)
+    
+    local HubStroke = Instance.new("UIStroke", HubFrame)
+    HubStroke.Thickness = 2
+    HubStroke.Color = Color3.fromRGB(0, 255, 255)
+    
+    -- Rainbow Cycle for Hub
+    task.spawn(function()
+        local h = 0
+        while true do
+            h = h + 0.005
+            HubStroke.Color = Color3.fromHSV(h, 1, 1)
+            task.wait()
+        end
+    end)
+
+    local HubTitle = Instance.new("TextLabel", HubFrame)
+    HubTitle.Size = UDim2.new(1, 0, 0, 50)
+    HubTitle.Text = "GLITCH HUB v1"
+    HubTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    HubTitle.Font = Enum.Font.Code
+    HubTitle.TextSize = 22
+    HubTitle.BackgroundTransparency = 1
+
+    -- TOGGLE BUTTON TEMPLATE
+    local function createToggle(name, position, callback)
+        local btn = Instance.new("TextButton", HubFrame)
+        btn.Size = UDim2.new(0.8, 0, 0, 45)
+        btn.Position = position
+        btn.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+        btn.Text = name .. ": OFF"
+        btn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        btn.Font = Enum.Font.Code
+        btn.TextSize = 16
+        
+        local active = false
+        btn.MouseButton1Click:Connect(function()
+            active = not active
+            btn.Text = name .. (active and ": ON" or ": OFF")
+            btn.TextColor3 = active and Color3.fromRGB(0, 255, 127) or Color3.fromRGB(255, 0, 0)
+            callback(active)
+        end)
+        
+        Instance.new("UICorner", btn)
+    end
+
+    -- Feature Assignments
+    createToggle("Flight (F)", UDim2.new(0.1, 0, 0.2, 0), function(state)
+        -- Connect to your existing Flight logic
+        if state ~= isFlying then toggleFlight() end
+    end)
+
+    createToggle("FOV Focus (RMB)", UDim2.new(0.1, 0, 0.4, 0), function(state)
+        -- Enables/Disables the Aimbot logic
+        _G.AimbotEnabled = state
+    end)
+
+    createToggle("Face Camera (C)", UDim2.new(0.1, 0, 0.6, 0), function(state)
+        -- Connect to Focus Camera logic
+        toggleFocus(state)
+    end)
+    
+    return HubFrame
+end
+
+local MainHub = createMainHub()
+
+-- Update the unlockHub function from the previous script:
+local function unlockHub()
+    MainFrame:TweenSize(UDim2.new(0, 0, 0, 0), "In", "Back", 0.5)
+    task.wait(0.6)
+    MainFrame.Visible = false
+    MainHub.Visible = true
+    MainHub:TweenSize(UDim2.new(0, 300, 0, 350), "Out", "Elastic", 0.8)
+end
